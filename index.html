@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infinite Fusion - Pokéfan Grid Binder</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23ffffff' stroke='%2316181d' stroke-width='5'/%3E%3Cpath d='M3 32 A29 29 0 0 1 61 32 Z' fill='%23e04f5f' stroke='%2316181d' stroke-width='5'/%3E%3Cline x1='3' y1='32' x2='61' y2='32' stroke='%2316181d' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23ffffff' stroke='%2316181d' stroke-width='5'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar: Saved Binders -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>Pokéfan Grid</h1>
+        <p class="subtitle">Infinite Fusion 50-Sprite Binder</p>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="newBinderBtn" class="btn btn-primary">+ New Pokémon Grid</button>
+        <button id="addCustomPokemonBtn" class="btn btn-secondary">+ Add Custom Pokémon</button>
+      </div>
+
+      <div class="sidebar-section-label">Your Grids</div>
+      <div class="binder-controls">
+        <input
+          type="text"
+          id="binderSearchInput"
+          class="binder-search-input"
+          placeholder="Search by Pokémon name or #..."
+        />
+        <button
+          id="orderBindersByNumBtn"
+          class="btn btn-secondary btn-sm"
+          title="Sort your binders by Pokédex number"
+        >
+          Order by # ↑
+        </button>
+      </div>
+      <div id="binderList" class="binder-list"></div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Empty State -->
+      <section id="emptyState" class="empty-state">
+        <div class="empty-card">
+          <div class="pokeball-icon"></div>
+          <h2>No Binder Selected</h2>
+          <p>Create a new Pokémon Pokéfan binder or select one of your previous binders from the left.</p>
+          <button id="emptyNewBinderBtn" class="btn btn-primary">Create Your First Binder</button>
+        </div>
+      </section>
+
+      <!-- Active Binder Workspace -->
+      <section id="workspace" class="workspace hidden">
+        <!-- Top Info Bar -->
+        <header class="workspace-header">
+          <div class="pokemon-identity">
+            <span id="activePokemonDex" class="dex-badge">#000</span>
+            <h2 id="activePokemonTitle">Pokémon Name</h2>
+            <div id="activePokemonTypes" class="type-badges"></div>
+          </div>
+
+          <div class="workspace-header-actions">
+            <span id="slotCounter" class="slot-counter">0 / 50 Sprites</span>
+            <select id="exportSizeSelect" class="select-input" title="Export resolution">
+              <option value="288">Export HD (288px cells)</option>
+              <option value="96">Export Compact (96px cells)</option>
+            </select>
+            <button id="exportPngBtn" class="btn btn-accent">Download Chart PNG</button>
+            <button id="deleteBinderBtn" class="btn btn-danger">Delete Binder</button>
+          </div>
+        </header>
+
+        <div class="workspace-body">
+          <!-- Controls Panel -->
+          <div class="controls-panel">
+            <!-- Upload 288x288 Sprites -->
+            <div class="control-card">
+              <h3>Add Sprites (Auto Next Slot)</h3>
+              <p class="hint">
+                Name files as <code>XXX.XXX.png</code> (e.g. <code>1.1.png</code>) to auto-fill fusion names, or enter them when asked.
+              </p>
+
+              <label id="uploadDropZone" class="drop-zone">
+                <input type="file" id="uploadSpriteInput" accept="image/png,image/webp,image/jpeg" multiple hidden aria-label="Upload Sprite Files" />
+                <span>Click or Drag &amp; Drop 288x288 PNG(s)</span>
+              </label>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="autoScale96" checked aria-label="Allow Upscaling" />
+                <span>Allow &amp; upscale 96x96 sprites (x3) to 288x288</span>
+              </label>
+            </div>
+
+            <!-- Center Outline Artwork -->
+            <div class="control-card">
+              <h3>Center Artwork (<code>pokemonimages/</code>)</h3>
+              <p class="hint">Auto-loads <code>pokemonimages/{PIF_number}.png</code> and recolors the black outline.</p>
+
+              <div class="field-group">
+                <label for="outlinePathInput">Image Path</label>
+                <input type="text" id="outlinePathInput" placeholder="pokemonimages/1.png" aria-label="Outline Image Path" />
+              </div>
+
+              <div class="inline-actions">
+                <label class="btn btn-secondary btn-sm file-btn" aria-label="Upload Outline Override">
+                  Upload Outline Override
+                  <input type="file" id="uploadOutlineInput" accept="image/*" hidden aria-label="Upload Outline Override" />
+                </label>
+                <button id="clearCustomOutlineBtn" class="btn btn-ghost btn-sm" aria-label="Use Folder Path">Use Folder Path</button>
+              </div>
+
+              <p id="corsWarning" class="warning-text hidden">
+                Note: Opening via <code>file://</code> can block recoloring/exporting folder images due to browser security. Run a local server (e.g. VS Code Live Server or <code>python -m http.server</code>) or use "Upload Outline Override".
+              </p>
+            </div>
+
+            <!-- Color Personalization -->
+            <div class="control-card">
+              <h3>Personalize Colors</h3>
+
+              <div class="color-grid">
+                <label class="color-item">
+                  <span>Background</span>
+                  <input type="color" id="bgColorInput" value="#3e3e3e" aria-label="Background Color" />
+                </label>
+                <label class="color-item">
+                  <span>Header Bar</span>
+                  <input type="color" id="headerBgColorInput" value="#3e3e3e" aria-label="Header Background Color" />
+                </label>
+                <label class="color-item">
+                  <span>Center Line</span>
+                  <input type="color" id="lineColorInput" value="#ff4d1a" aria-label="Center Line Color" />
+                </label>
+                <label class="color-item">
+                  <span>Grid Borders</span>
+                  <input type="color" id="borderColorInput" value="#f2c94c" aria-label="Grid Border Color" />
+                </label>
+                <label class="color-item">
+                  <span>Slot Numbers</span>
+                  <input type="color" id="numberColorInput" value="#f2c94c" aria-label="Slot Number Color" />
+                </label>
+              </div>
+
+              <div class="preset-buttons">
+                <button id="applyTypeColorsBtn" class="btn btn-secondary btn-sm">Use Typing Colors</button>
+                <button id="presetDarkBtn" class="btn btn-ghost btn-sm">Dark Gold</button>
+                <button id="presetLightBtn" class="btn btn-ghost btn-sm">Classic Gray</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8x7 Pokéfan Grid -->
+          <div class="grid-stage">
+            <div id="pokefanGrid" class="pokefan-grid"></div>
+          </div>
+        </div>
+      </section>
+      <footer class="disclaimer-footer">
+        <p>
+          <strong>Disclaimer:</strong> This is an unofficial fan-made tool and is not affiliated with, endorsed by, or associated with
+          <strong>Pokémon Infinite Fusion (PIF)</strong> or <strong>The Pokémon Company</strong> (nor Nintendo, Game Freak, or Creatures Inc.).
+          I do not own the lineart images, sprites, or Pokémon assets - all artwork and trademarks belong to their respective creators and owners.
+          Majority of lineart assets are from <a href="https://www.deviantart.com/pokemon-lines" target="_blank">Pokémon Lines</a> on DeviantArt.
+        </p>
+        <p>
+          Manually clearing your "Cookies and site data" in browser settings will reset all saved grids and custom Pokémon. This tool does not store any data on a server.
+        </p>
+      </footer>
+    </main>
+    </main>
+  </div>
+
+  <!-- Modal: New Pokémon Binder Picker -->
+  <div id="newBinderModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3>Choose a Pokémon for Your Binder</h3>
+        <button id="closeNewBinderModal" class="icon-btn">&times;</button>
+      </div>
+      <div class="modal-filters">
+        <input type="text" id="pokemonSearchInput" placeholder="Search by name or #..." aria-label="Search by name or #..." />
+        <select id="typeFilterSelect">
+          <option value="">All Types</option>
+        </select>
+      </div>
+      <div id="pokemonPickerGrid" class="pokemon-picker-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Custom Pokémon -->
+  <div id="customPokemonModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Add FusionDex Pokémon</h3>
+        <button id="closeCustomPokemonModal" class="icon-btn">&times;</button>
+      </div>
+      <form id="customPokemonForm" class="modal-form">
+        <div class="field-group">
+          <label for="customDexInput">PIF Dex Number</label>
+          <input type="number" id="customDexInput" min="1" required placeholder="e.g. 1" aria-label="PIF Dex Number" />
+        </div>
+        <div class="field-group">
+          <label for="customNameInput">Pokémon Name</label>
+          <input type="text" id="customNameInput" required placeholder="e.g. Bulbasaur" aria-label="Pokémon Name" />
+        </div>
+        <div class="two-col">
+          <div class="field-group">
+            <label for="customType1Select">Primary Type</label>
+            <select id="customType1Select" required></select>
+          </div>
+          <div class="field-group">
+            <label for="customType2Select">Secondary Type (Optional)</label>
+            <select id="customType2Select" aria-label="Secondary Type">
+              <option value="">None</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="customImageInput">Outline Filename in <code>pokemonimages/</code> (Optional)</label>
+          <input type="text" id="customImageInput" placeholder="Auto-uses {dex}.png (e.g. 1.png) if blank" />
+        </div>
+        <button type="submit" class="btn btn-primary">Save Pokémon</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Ask Fusion IDs / Name on Upload -->
+  <div id="askFusionModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3>Identify Fusion Sprite</h3>
+        <button id="closeAskFusionModal" class="icon-btn">&times;</button>
+      </div>
+      <form id="askFusionForm" class="modal-form">
+        <div class="ask-preview-wrap">
+          <img id="askFusionPreview" alt="Uploaded sprite preview" />
+          <p id="askFusionSubtitle" class="hint"></p>
+        </div>
+        <div class="field-group">
+          <label for="askFusionCodeInput">Fusion Numbers (<code>XXX.XXX</code>)</label>
+          <input type="text" id="askFusionCodeInput" placeholder="e.g. 1.1" />
+          <div id="askFusionResolved" class="resolved-preview"></div>
+        </div>
+        <div class="field-group">
+          <label for="askFusionCustomInput">Or Custom Label (Optional)</label>
+          <input type="text" id="askFusionCustomInput" placeholder="e.g. Bulbasaur/Bulbasaur" />
+        </div>
+        <div class="slot-modal-actions">
+          <button type="submit" class="btn btn-primary btn-sm">Add to Slot</button>
+          <button type="button" id="skipAskFusionBtn" class="btn btn-ghost btn-sm">Add Without Name</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Slot Preview / Manage -->
+  <div id="slotDetailModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="slotModalTitle">Slot 01</h3>
+        <button id="closeSlotModal" class="icon-btn">&times;</button>
+      </div>
+      <div class="slot-modal-body">
+        <img id="slotModalPreview" alt="Sprite preview" />
+
+        <form id="slotEditForm" class="slot-edit-form">
+          <div class="field-group">
+            <label for="slotCodeInput">Fusion Numbers (<code>XXX.XXX</code>)</label>
+            <input type="text" id="slotCodeInput" placeholder="e.g. 1.1" />
+            <div id="slotResolvedPreview" class="resolved-preview"></div>
+          </div>
+          <div class="field-group">
+            <label for="slotCustomLabelInput">Custom Name Override (Optional)</label>
+            <input type="text" id="slotCustomLabelInput" placeholder="Leave blank to use XXX.XXX" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Save Fusion Name</button>
+        </form>
+
+        <div class="slot-modal-actions">
+          <label class="btn btn-secondary btn-sm file-btn">
+            Replace Image
+            <input type="file" id="replaceSlotInput" accept="image/png,image/webp,image/jpeg" hidden aria-label="Replace Slot Image" />
+          </label>
+          <button id="removeSlotBtn" class="btn btn-danger btn-sm">Remove from Slot</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="Pokemon.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
