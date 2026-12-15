@@ -265,7 +265,7 @@ function renderBinderList() {
   listEl.innerHTML = "";
 
   if (binders.length === 0) {
-    listEl.innerHTML = `<p class="hint">No binders yet. Click "+ New Pokémon Binder" above.</p>`;
+    listEl.innerHTML = `<p class="hint">No grids yet. Click "+ New Pokémon Grid" above.</p>`;
     return;
   }
 
@@ -287,7 +287,7 @@ function renderBinderList() {
   if (filtered.length === 0) {
     const emptyMsg = document.createElement("p");
     emptyMsg.className = "hint";
-    emptyMsg.textContent = `No binders matching "${query}".`;
+    emptyMsg.textContent = `No grids matching "${query}".`;
     listEl.appendChild(emptyMsg);
     return;
   }
@@ -573,7 +573,7 @@ function getNextEmptySlotNumber(binder) {
 async function addSpriteToNextSlot(binder, spriteObj) {
   const nextSlot = getNextEmptySlotNumber(binder);
   if (!nextSlot) {
-    showToast("This binder already has all 50 slots filled!");
+    showToast("This grid already has all 50 slots filled!");
     return false;
   }
   binder.slots[String(nextSlot)] = spriteObj;
@@ -596,7 +596,7 @@ function openNextAskFusionModal() {
     pendingAskQueue = [];
     currentAskItem = null;
     document.getElementById("askFusionModal").classList.add("hidden");
-    showToast("This binder already has all 50 slots filled!");
+    showToast("This grid already has all 50 slots filled!");
     renderApp();
     return;
   }
@@ -621,7 +621,7 @@ async function handleSpriteUpload(fileList) {
 
   for (const file of files) {
     if (!getNextEmptySlotNumber(binder)) {
-      showToast("This binder already has all 50 slots filled!");
+      showToast("This grid already has all 50 slots filled!");
       break;
     }
 
@@ -1121,7 +1121,7 @@ async function init() {
   document.getElementById("deleteBinderBtn").addEventListener("click", async () => {
     const binder = getActiveBinder();
     if (!binder) return;
-    if (!confirm(`Delete the ${binder.pokemonName} binder and its sprites?`)) return;
+    if (!confirm(`Delete the ${binder.pokemonName} grid and its sprites?`)) return;
     await dbDeleteBinder(binder.id);
     binders = binders.filter((b) => b.id !== binder.id);
     await persistBinderOrder();
