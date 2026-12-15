@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Infinite Fusion - Pokéfan Grid Binder</title>
+  <title>Infinite Fusion - Pokéfan Grid List</title>
   <link
     rel="icon"
     type="image/svg+xml"
@@ -13,11 +13,11 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Left Sidebar: Saved Binders -->
+    <!-- Left Sidebar: Saved Grids -->
     <aside class="sidebar">
       <div class="sidebar-header">
         <h1>Pokéfan Grid</h1>
-        <p class="subtitle">Infinite Fusion 50-Sprite Binder</p>
+        <p class="subtitle">Infinite Fusion 50-Sprite Grids</p>
       </div>
 
       <div class="sidebar-actions">
@@ -36,7 +36,7 @@
         <button
           id="orderBindersByNumBtn"
           class="btn btn-secondary btn-sm"
-          title="Sort your binders by Pokédex number"
+          title="Sort your grids by Pokédex number"
         >
           Order by # ↑
         </button>
@@ -50,9 +50,9 @@
       <section id="emptyState" class="empty-state">
         <div class="empty-card">
           <div class="pokeball-icon"></div>
-          <h2>No Binder Selected</h2>
-          <p>Create a new Pokémon Pokéfan binder or select one of your previous binders from the left.</p>
-          <button id="emptyNewBinderBtn" class="btn btn-primary">Create Your First Binder</button>
+          <h2>No Grid Selected</h2>
+          <p>Create a new Pokémon Pokéfan grid or select one of your previous grids from the left.</p>
+          <button id="emptyNewBinderBtn" class="btn btn-primary">Create Your First Grid</button>
         </div>
       </section>
 
@@ -73,7 +73,7 @@
               <option value="96">Export Compact (96px cells)</option>
             </select>
             <button id="exportPngBtn" class="btn btn-accent">Download Chart PNG</button>
-            <button id="deleteBinderBtn" class="btn btn-danger">Delete Binder</button>
+            <button id="deleteBinderBtn" class="btn btn-danger">Delete Grid</button>
           </div>
         </header>
 
@@ -177,12 +177,12 @@
     </main>
   </div>
 
-  <!-- Modal: New Pokémon Binder Picker -->
+  <!-- Modal: New Pokémon Grid Picker -->
   <div id="newBinderModal" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-dialog modal-lg">
       <div class="modal-header">
-        <h3>Choose a Pokémon for Your Binder</h3>
+        <h3>Choose a Pokémon for Your Grid</h3>
         <button id="closeNewBinderModal" class="icon-btn">&times;</button>
       </div>
       <div class="modal-filters">
